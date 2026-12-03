@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --pz-black: #0B0B0C;
+  --pz-charcoal: #121214;
+  --pz-white: #FFFFFF;
+  --pz-soft-white: #F8F8F7;
+  --pz-silver: #A8AAB0;
+  --pz-silver-muted: #5C5F66;
+  --pz-silver-border: #D8D8D6;
+  --pz-silver-dark-border: #26272B;
+  --pz-gold: #C5A059;
+  --pz-gold-text: #9A742B;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #0B0B0C;
+    color: #F8F8F7;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #C5A059;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .font-cinzel {
+    font-family: 'Cinzel', serif;
+  }
+  .font-italiana {
+    font-family: 'Italiana', serif;
+  }
+  .font-syne {
+    font-family: 'Syne', sans-serif;
+  }
+  .font-playfair {
+    font-family: 'Playfair Display', serif;
+  }
+  .font-garamond {
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .font-sans-clean {
+    font-family: 'Montserrat', sans-serif;
+  }
+}
+
+/* Slow, restrained silver-white reflection once on initial load (no neon, no bounce, no repeat) */
+@keyframes zOpticalReflect {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.12;
+  }
+  65% {
+    opacity: 0.08;
+  }
+  100% {
+    transform: translateX(180%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.z-sheen-once {
+  animation: zOpticalReflect 3s cubic-bezier(0.22, 1, 0.36, 1) 0.4s 1 forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .z-sheen-once {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Black & Silver Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0B0C;
+}
+::-webkit-scrollbar-thumb {
+  background: #3B3D42;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C5A059;
+}

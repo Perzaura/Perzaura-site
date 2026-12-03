@@ -1,0 +1,6 @@
+{
+  "name": "Perzaura Perfume",
+  "description": "Discover PERZAURA luxury Extrait de Parfum in Sri Lanka. Formulated with premium German perfume oils for 8+ hour longevity. Islandwide cash on delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

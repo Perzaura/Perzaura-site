@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PERZAURA | Redirecting...</title>
+    <script>
+      (function (l) {
+        var knownRoutes = [
+          'admin',
+          'journal',
+          'editions',
+          'collection',
+          'shop',
+          'perfumes',
+          'product',
+          'products',
+          'fragrance',
+          'about',
+          'order-info'
+        ];
+        var rawBase = '__PERZAURA_BASE__';
+        var base = rawBase === '__PERZAURA_' + 'BASE__' ? '/' : rawBase;
+        var pathname = l.pathname || '/';
+
+        if (base === '/' && l.hostname.endsWith('.github.io')) {
+          var segs = pathname.split('/').filter(Boolean);
+          if (segs.length > 0 && knownRoutes.indexOf(segs[0].toLowerCase()) === -1) {
+            base = '/' + segs[0] + '/';
+          }
+        }
+
+        if (!base.endsWith('/')) base += '/';
+        var route = pathname.indexOf(base) === 0 ? '/' + pathname.slice(base.length) : pathname;
+        var search = l.search ? l.search.slice(1) : '';
+        var target =
+          l.protocol +
+          '//' +
+          l.host +
+          base +
+          '?p=' +
+          encodeURIComponent(route) +
+          (search ? '&q=' + encodeURIComponent(search) : '') +
+          (l.hash || '');
+
+        l.replace(target);
+      })(window.location);
+    </script>
+  </head>
+  <body style="background:#0B0B0C;color:#F8F8F7;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
+    <noscript>
+      <p>Please enable JavaScript to view PERZAURA.</p>
+    </noscript>
+  </body>
+</html>

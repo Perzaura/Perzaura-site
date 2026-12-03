@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PERZAURA | Z Collection Luxury Extrait de Parfum Sri Lanka</title>
+    <meta name="description" content="Discover PERZAURA Z Collection Extrait de Parfum in Sri Lanka. Formulated with fine German perfume oils in 10 ml, 30 ml, and 50 ml flacons. Islandwide delivery and WhatsApp assisted ordering." />
+    <meta name="keywords" content="PERZAURA, Z Collection, luxury perfume Sri Lanka, Extrait de Parfum Sri Lanka, artisanal fragrance Colombo, long lasting perfume Sri Lanka, German perfume oils" />
+    <meta name="author" content="PERZAURA Parfums" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0B0B0C" />
+    <link rel="icon" type="image/png" href="%BASE_URL%assets/perzaura_exact_box_logo_transparent.png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%assets/perzaura_exact_box_logo_transparent.png" />
+
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PERZAURA" />
+    <meta property="og:title" content="PERZAURA | Z Collection Luxury Extrait de Parfum Sri Lanka" />
+    <meta property="og:description" content="Discover PERZAURA Z Collection Extrait de Parfum in Sri Lanka. Formulated with fine German perfume oils in 10 ml, 30 ml, and 50 ml bottles." />
+    <meta property="og:image" content="%BASE_URL%images/bottle_50ml_grand.jpg" />
+    <meta property="og:image:alt" content="PERZAURA Luxury Extrait de Parfum Bottle" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PERZAURA | Z Collection Luxury Extrait de Parfum Sri Lanka" />
+    <meta name="twitter:description" content="Discover PERZAURA Z Collection Extrait de Parfum in Sri Lanka. 10 ml, 30 ml, and 50 ml bottles with islandwide delivery." />
+    <meta name="twitter:image" content="%BASE_URL%images/bottle_50ml_grand.jpg" />
+    <meta name="twitter:image:alt" content="PERZAURA Luxury Extrait de Parfum" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "OnlineStore",
+          "@id": "https://perzaura.com/#store",
+          "name": "PERZAURA",
+          "alternateName": "PERZAURA Parfums Sri Lanka",
+          "url": "https://perzaura.com",
+          "logo": "https://perzaura.com/assets/perzaura_exact_box_logo_transparent.png",
+          "image": "https://perzaura.com/images/bottle_50ml_grand.jpg",
+          "description": "Sri Lankan modern luxury fragrance boutique presenting the Z Collection (Z10–Z19) Extrait de Parfum formulations crafted with fine German perfume oils.",
+          "slogan": "Your Aura Precedes You.",
+          "priceRange": "LKR 2,000 - LKR 7,200",
+          "currenciesAccepted": "LKR",
+          "paymentAccepted": "Bank Transfer, Cash on Delivery",
+          "areaServed": {
+            "@type": "Country",
+            "name": "Sri Lanka"
+          }
+        },
+        {
+          "@type": "Brand",
+          "@id": "https://perzaura.com/#brand",
+          "name": "PERZAURA",
+          "slogan": "Your Aura Precedes You.",
+          "logo": "https://perzaura.com/assets/perzaura_exact_box_logo_transparent.png"
+        }
+      ]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      (function (l) {
+        if (!l.search) return;
+        var params = new URLSearchParams(l.search);
+        var p = params.get('p');
+        if (!p) return;
+        var q = params.get('q');
+        var base = '%BASE_URL%';
+        if (!base || base === './') base = '/';
+        if (!base.endsWith('/')) base += '/';
+        var cleanRoute = p.charAt(0) === '/' ? p.slice(1) : p;
+        var restored = base + cleanRoute + (q ? '?' + q : '') + (l.hash || '');
+        window.history.replaceState(null, '', restored);
+      })(window.location);
+    </script>
+  </head>
+  <body class="bg-[#0B0B0C] text-[#F8F8F7] antialiased selection:bg-[#C5A059]/25 selection:text-[#FFFFFF] overflow-x-hidden">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
