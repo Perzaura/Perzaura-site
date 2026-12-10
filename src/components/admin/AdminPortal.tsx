@@ -22,7 +22,6 @@ import {
   deleteProductFromSupabase,
   normalizeCouponCode,
   normalizeSizeAvailability,
-  PRIMARY_ADMIN_EMAIL,
   resolveAdminProfileWithDiagnostics,
   saveBulkProductsToStore,
   saveCouponToSupabase,
@@ -183,7 +182,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState('');
-  const [loginEmail, setLoginEmail] = useState(PRIMARY_ADMIN_EMAIL);
+  const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
 
   const [activeTab, setActiveTab] = useState<TabType>('overview');
@@ -319,6 +318,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           `Access restricted. Signed in email (${user.email}) has not been assigned an active admin or team role.${reason}`
         );
       } else {
+        setLoginEmail('');
         setLoginPassword('');
         onRefreshStoreData?.();
       }
@@ -342,6 +342,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
   const handleLogout = async () => {
     await signOutAdmin();
+    setLoginEmail('');
+    setLoginPassword('');
     setAdminProfile(null);
     setIsAuthorizedAdmin(false);
   };
@@ -785,9 +787,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <input
                 type="email"
                 required
+                autoComplete="off"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="admin@perzaura.com"
+                placeholder="Enter admin email"
                 className="w-full bg-[#0B0B0C] border border-[#26272B] rounded-xl px-3.5 py-2.5 text-xs text-[#FFFFFF] focus:border-[#C5A059] focus:outline-none"
               />
             </div>
@@ -907,7 +910,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           <div className="flex items-center justify-between lg:block space-y-1.5 border-b border-[#26272B] pb-4">
             <PerzauraLogo size="sm" showTagline={false} theme="dark" />
             <p className="text-[11px] text-[#FFFFFF] truncate pt-1">
-              {cloudUser?.email || PRIMARY_ADMIN_EMAIL}
+              {cloudUser?.email || 'Authorized Admin'}
             </p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-[#C5A059] truncate">
               {ADMIN_ROLE_DEFINITIONS[currentRole].label}
