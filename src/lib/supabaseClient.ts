@@ -4,6 +4,7 @@ const rawUrl = String((import.meta as any).env?.VITE_SUPABASE_URL || '').trim();
 const rawAnonKey = String((import.meta as any).env?.VITE_SUPABASE_ANON_KEY || '').trim();
 
 export const SUPABASE_URL = rawUrl;
+export const SUPABASE_ANON_KEY = rawAnonKey;
 export const isSupabaseConfigured = Boolean(
   rawUrl &&
     rawAnonKey &&

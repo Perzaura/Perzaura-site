@@ -20,6 +20,7 @@ import {
   AdminSessionUser,
   deleteCouponFromSupabase,
   deleteProductFromSupabase,
+  getAuthCallbackErrorFromUrl,
   normalizeCouponCode,
   normalizeSizeAvailability,
   resolveAdminProfileWithDiagnostics,
@@ -27,11 +28,13 @@ import {
   saveCouponToSupabase,
   saveProductToSupabase,
   seedInitialSupabaseData,
+  sendAdminMagicLink,
   signInAdminWithGoogle,
   signInAdminWithPassword,
   signOutAdmin,
   subscribeAdminAuth,
-  syncCatalogProductsToSupabase
+  syncCatalogProductsToSupabase,
+  verifyAdminEmailOtp
 } from '../../services/supabaseService';
 import { uploadBottleImage } from '../../services/supabaseStorageService';
 import { formatLKR, getEffectiveCompareAtPrice } from '../../utils/whatsapp';
@@ -67,6 +70,7 @@ import {
   Loader2,
   Lock,
   LogOut,
+  Mail,
   MessageSquare,
   Package,
   Plus,
@@ -181,7 +185,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [isAuthorizedAdmin, setIsAuthorizedAdmin] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [signingIn, setSigningIn] = useState(false);
+  const [sendingMagicLink, setSendingMagicLink] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [magicLinkSent, setMagicLinkSent] = useState(false);
+  const [magicLinkTargetUrl, setMagicLinkTargetUrl] = useState('');
+  const [otpCode, setOtpCode] = useState('');
   const [authError, setAuthError] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
 
@@ -274,6 +284,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       } else {
         setAdminProfile(null);
         setIsAuthorizedAdmin(false);
+        const urlAuthErr = getAuthCallbackErrorFromUrl();
+        if (urlAuthErr) {
+          setAuthError(`Email/OAuth verification failed: ${urlAuthErr}`);
+        }
       }
       setCheckingAuth(false);
     });
@@ -332,11 +346,65 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const handleGoogleLogin = async () => {
     setSigningIn(true);
     setAuthError('');
+    setAuthNotice('');
     try {
       await signInAdminWithGoogle();
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Google sign-in could not start.');
       setSigningIn(false);
+    }
+  };
+
+  const handleMagicLinkLogin = async () => {
+    setSendingMagicLink(true);
+    setAuthError('');
+    setAuthNotice('');
+    try {
+      const targetUrl = await sendAdminMagicLink(loginEmail);
+      setMagicLinkSent(true);
+      setMagicLinkTargetUrl(targetUrl);
+      setAuthNotice(
+        'Email sent. Click the verification link in your inbox, or enter the 6-digit verification code below if your email includes one.'
+      );
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to send email login link.');
+    } finally {
+      setSendingMagicLink(false);
+    }
+  };
+
+  const handleVerifyOtpLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setVerifyingOtp(true);
+    setAuthError('');
+    try {
+      const user = await verifyAdminEmailOtp(loginEmail, otpCode);
+      const { profile, diagnostic } = await resolveAdminProfileWithDiagnostics(user);
+      const ok = Boolean(profile && profile.active);
+      setAdminProfile(profile);
+      setIsAuthorizedAdmin(ok);
+      if (!ok) {
+        await signOutAdmin();
+        const reason = diagnostic?.permissionError
+          ? ` Permission error querying ${diagnostic.authorizationTable}: ${diagnostic.errorMessage || diagnostic.errorCode || '42501'}`
+          : diagnostic && !diagnostic.matchingRowFound
+            ? ` No active row found in ${diagnostic.authorizationTable} for user_id ${diagnostic.authenticatedUserId}.`
+            : '';
+        setAuthError(
+          `Access restricted. Signed in email (${user.email}) has not been assigned an active admin or team role.${reason}`
+        );
+      } else {
+        setLoginEmail('');
+        setLoginPassword('');
+        setOtpCode('');
+        setMagicLinkSent(false);
+        setAuthNotice('');
+        onRefreshStoreData?.();
+      }
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Email verification code check failed.');
+    } finally {
+      setVerifyingOtp(false);
     }
   };
 
@@ -779,6 +847,45 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             </div>
           )}
 
+          {authNotice && (
+            <div className="p-3 rounded-xl bg-[#17171A] border border-[#C5A059] text-xs text-[#FFFFFF] text-left space-y-2">
+              <p>{authNotice}</p>
+              {magicLinkTargetUrl && (
+                <p className="text-[11px] text-[#A8AAB0] leading-relaxed">
+                  If clicking the email link cannot load, verify{' '}
+                  <span className="font-mono text-[#F8F8F7] break-all">{magicLinkTargetUrl}</span>{' '}
+                  is added under Supabase Authentication → URL Configuration → Redirect URLs, and avoid sending links from a private preview URL.
+                </p>
+              )}
+            </div>
+          )}
+
+          {magicLinkSent && (
+            <form onSubmit={handleVerifyOtpLogin} className="p-3.5 rounded-xl bg-[#0B0B0C] border border-[#26272B] space-y-2.5 text-left">
+              <label className="block text-[10px] uppercase tracking-wider text-[#C5A059]">
+                Verify 6-Digit Email Code (Optional)
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value)}
+                  placeholder="Enter 6-digit code"
+                  className="flex-1 bg-[#121214] border border-[#26272B] rounded-xl px-3 py-2 text-xs text-[#FFFFFF] tracking-widest focus:border-[#C5A059] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={verifyingOtp || !otpCode.trim()}
+                  className="px-4 py-2 rounded-xl bg-[#17171A] border border-[#C5A059] hover:bg-[#222226] text-[#FFFFFF] font-sans-clean text-[11px] uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                >
+                  {verifyingOtp ? 'Verifying...' : 'Verify'}
+                </button>
+              </div>
+            </form>
+          )}
+
           <form onSubmit={handlePasswordLogin} className="space-y-3 text-left">
             <div>
               <label className="block text-[10px] uppercase tracking-wider text-[#A8AAB0] mb-1">
@@ -811,7 +918,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
             <button
               type="submit"
-              disabled={signingIn || !isSupabaseConfigured}
+              disabled={signingIn || sendingMagicLink || verifyingOtp || !isSupabaseConfigured}
               className="w-full py-3.5 px-5 rounded-xl bg-[#0B0B0C] border border-[#C5A059] hover:bg-[#17171A] text-[#FFFFFF] font-sans-clean font-semibold text-xs uppercase tracking-[0.18em] flex items-center justify-center space-x-2 cursor-pointer transition-colors disabled:opacity-50"
             >
               {signingIn ? (
@@ -826,8 +933,24 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           <div className="space-y-3">
             <button
               type="button"
+              onClick={handleMagicLinkLogin}
+              disabled={signingIn || sendingMagicLink || verifyingOtp || !isSupabaseConfigured}
+              className="w-full py-2.5 px-4 rounded-xl bg-[#17171A] border border-[#26272B] hover:border-[#C5A059]/70 text-[#FFFFFF] font-sans-clean text-xs uppercase tracking-[0.15em] flex items-center justify-center space-x-2 cursor-pointer transition-colors disabled:opacity-50"
+            >
+              {sendingMagicLink ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#C5A059]" />
+              ) : (
+                <Mail className="w-4 h-4 text-[#C5A059]" />
+              )}
+              <span>
+                {sendingMagicLink ? 'Sending Link...' : 'Send Email Login Link'}
+              </span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleGoogleLogin}
-              disabled={signingIn || !isSupabaseConfigured}
+              disabled={signingIn || sendingMagicLink || verifyingOtp || !isSupabaseConfigured}
               className="w-full py-2.5 px-4 rounded-xl bg-[#17171A] border border-[#26272B] hover:border-[#C5A059]/70 text-[#FFFFFF] font-sans-clean text-xs uppercase tracking-[0.15em] flex items-center justify-center space-x-2 cursor-pointer transition-colors disabled:opacity-50"
             >
               <Cloud className="w-4 h-4 text-[#C5A059]" />

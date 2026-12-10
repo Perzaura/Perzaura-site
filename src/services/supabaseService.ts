@@ -1,5 +1,11 @@
 import type { User } from '@supabase/supabase-js';
-import { assertSupabaseConfigured, isSupabaseConfigured, supabase } from '../lib/supabaseClient';
+import {
+  assertSupabaseConfigured,
+  isSupabaseConfigured,
+  supabase,
+  SUPABASE_ANON_KEY,
+  SUPABASE_URL
+} from '../lib/supabaseClient';
 import { withBasePath } from '../utils/assetUrl';
 import {
   AdminInviteRecord,
@@ -180,8 +186,33 @@ export async function signInAdminWithPassword(
   return mapped;
 }
 
+export async function isGoogleAuthEnabledInSupabase(): Promise<boolean | null> {
+  if (!isSupabaseConfigured || !SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+  try {
+    const res = await fetch(`${SUPABASE_URL.replace(/\/+$/, '')}/auth/v1/settings`, {
+      headers: {
+        apikey: SUPABASE_ANON_KEY
+      }
+    });
+    if (!res.ok) return null;
+    const settings = await res.json();
+    if (settings && typeof settings.external?.google === 'boolean') {
+      return settings.external.google;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export async function signInAdminWithGoogle(): Promise<void> {
   const client = assertSupabaseConfigured();
+  const googleEnabled = await isGoogleAuthEnabledInSupabase();
+  if (googleEnabled === false) {
+    throw new Error(
+      'Google OAuth is not enabled in Supabase yet. Enable Google under Supabase Dashboard → Authentication → Providers → Google, or use "Send Email Login Link" below.'
+    );
+  }
   const redirectTo =
     typeof window !== 'undefined' ? `${window.location.origin}${withBasePath('/admin')}` : undefined;
   const { error } = await client.auth.signInWithOAuth({
@@ -194,6 +225,65 @@ export async function signInAdminWithGoogle(): Promise<void> {
   if (error) {
     throw new Error(error.message || 'Google sign-in could not start.');
   }
+}
+
+export async function sendAdminMagicLink(email: string): Promise<string> {
+  const client = assertSupabaseConfigured();
+  const cleanEmail = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Please enter a valid admin email address first.');
+  }
+  const emailRedirectTo =
+    typeof window !== 'undefined' ? `${window.location.origin}${withBasePath('/admin')}` : '';
+  const { error } = await client.auth.signInWithOtp({
+    email: cleanEmail,
+    options: {
+      emailRedirectTo: emailRedirectTo || undefined,
+      shouldCreateUser: true
+    }
+  });
+  if (error) {
+    throw new Error(error.message || 'Unable to send email login link.');
+  }
+  return emailRedirectTo;
+}
+
+export async function verifyAdminEmailOtp(
+  email: string,
+  code: string
+): Promise<AdminSessionUser> {
+  const client = assertSupabaseConfigured();
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanCode = code.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Enter your invited admin email address first.');
+  }
+  if (!/^\d{6,8}$/.test(cleanCode)) {
+    throw new Error('Enter the 6-digit verification code from your email.');
+  }
+  const { data, error } = await client.auth.verifyOtp({
+    email: cleanEmail,
+    token: cleanCode,
+    type: 'email'
+  });
+  if (error || !data.user) {
+    throw new Error(error?.message || 'Verification code is invalid or expired.');
+  }
+  const mapped = mapSupabaseUser(data.user);
+  if (!mapped) throw new Error('Authentication session missing.');
+  return mapped;
+}
+
+export function getAuthCallbackErrorFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  const searchParams = new URLSearchParams(window.location.search || '');
+  const hashRaw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : window.location.hash;
+  const hashParams = new URLSearchParams(hashRaw.includes('=') && !hashRaw.startsWith('/') ? hashRaw : '');
+  const desc = searchParams.get('error_description') || hashParams.get('error_description');
+  const err = searchParams.get('error') || hashParams.get('error');
+  if (desc) return desc.replace(/\+/g, ' ');
+  if (err) return err.replace(/\+/g, ' ');
+  return null;
 }
 
 export async function signOutAdmin(): Promise<void> {

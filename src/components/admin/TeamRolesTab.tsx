@@ -141,8 +141,8 @@ export const TeamRolesTab: React.FC<TeamRolesTabProps> = ({
           type: 'success',
           text:
             res.mode === 'direct_uid'
-              ? `Added ${cleanEmail} (${ADMIN_ROLE_DEFINITIONS[roleInput].label}) directly by User ID.`
-              : `Invitation saved for ${cleanEmail} as ${ADMIN_ROLE_DEFINITIONS[roleInput].label}. Access activates automatically when they sign in to /admin.`
+              ? `Added ${cleanEmail} (${ADMIN_ROLE_DEFINITIONS[roleInput].label}) directly by User ID. They can sign in at /admin using their email and password.`
+              : `Role saved for ${cleanEmail} (${ADMIN_ROLE_DEFINITIONS[roleInput].label}). To give them a password right away without email links, create this email + password in Supabase Dashboard → Authentication → Users (with Auto Confirm User enabled) and share those credentials.`
         });
       }
 
@@ -497,8 +497,10 @@ export const TeamRolesTab: React.FC<TeamRolesTabProps> = ({
           </div>
         )}
 
-        <p className="text-[11px] text-[#A8AAB0]">
-          When invited by email, the user signs in at <span className="font-mono text-[#FFFFFF]">/admin</span> with Supabase Auth and receives their assigned role automatically.
+        <p className="text-[11px] text-[#A8AAB0] leading-relaxed">
+          Fastest setup (no Google OAuth or email links needed): click <span className="text-[#FFFFFF]">Grant Access</span> here, then create the same email and a password in{' '}
+          <span className="text-[#FFFFFF]">Supabase Dashboard → Authentication → Users → Add user</span> with{' '}
+          <span className="text-[#FFFFFF]">Auto Confirm User</span> turned on. Share those credentials and they can sign in immediately at <span className="font-mono text-[#FFFFFF]">/admin</span>.
         </p>
       </form>
 
